@@ -56,6 +56,8 @@ class const StudyScreen({required final StudyOptions options, super.key})
 }
 
 class _StudyScreenState() extends ConsumerState<StudyScreen> {
+  bool _isExpanded = false;
+
   @override
   Widget build(BuildContext context) {
     final asyncState = ref.watch(studyControllerProvider(widget.options));
@@ -83,19 +85,42 @@ class _StudyScreenState() extends ConsumerState<StudyScreen> {
                 const SizedBox(width: 5.0),
               ],
               Flexible(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AppBarTitleText(studyState.study.name),
-                    Text(
-                      studyState.currentChapterTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                    ),
-                  ],
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    setState(() {
+                      _isExpanded = !_isExpanded;
+                    });
+                  },
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.l10n.studyNbChapters(studyState.study.chapters.length),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelSmall
+                            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      ),
+                      if (_isExpanded)
+                        Text(
+                          studyState.study.name,
+                          style:
+                              Theme.of(context).appBarTheme.titleTextStyle ??
+                              Theme.of(context).textTheme.titleMedium,
+                        )
+                      else
+                        AppBarTitleText(studyState.study.name),
+                      Text(
+                        studyState.currentChapterTitle,
+                        maxLines: _isExpanded ? null : 1,
+                        overflow: _isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
